@@ -16,10 +16,6 @@ CSV input -> data analysis -> anomaly summary -> English daily report -> action 
 
 No RAG, MCP, multi-agent orchestration, database, or frontend is included in this version.
 
-## Report Preview
-
-The generated report summarizes 5,000 production records with 96.91% average yield, Cp 1.116, Cpk 1.044, low-yield machines M2/M3/M4, and Scratch as the top defect type. The full output is committed at `reports/manufacturing_quality_report.md`.
-
 ## Features
 
 - Reads manufacturing quality CSV data.
@@ -29,6 +25,10 @@ The generated report summarizes 5,000 production records with 96.91% average yie
 - Produces practical manufacturing action items.
 - Supports optional LLM report generation with OpenAI-compatible clients.
 - Falls back to deterministic rule-based reporting if no API key is available.
+
+## Report Preview
+
+![Manufacturing Quality Report Preview](reports/figures/report_preview.png)
 
 ## Project Structure
 
@@ -49,6 +49,8 @@ The generated report summarizes 5,000 production records with 96.91% average yie
 |   |-- test_quality_analyzer.py
 |   `-- test_report_generator.py
 `-- reports/
+    |-- figures/
+    |   `-- report_preview.png
     `-- manufacturing_quality_report.md
 ```
 
