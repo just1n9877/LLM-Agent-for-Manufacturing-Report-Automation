@@ -18,18 +18,17 @@ class TestReportGenerator(unittest.TestCase):
 
     def test_llm_mode_uses_client_when_available(self):
         report = ManufacturingReportGenerator(llm_client=FakeLLMClient()).generate_report(
-            _analysis(),
-            use_llm=True,
+            _analysis()
         )
 
         self.assertIn("Generation mode: LLM", report)
         self.assertIn("LLM-generated manufacturing report", report)
 
-    def test_llm_mode_falls_back_without_client(self):
-        report = ManufacturingReportGenerator().generate_report(_analysis(), use_llm=True)
+    def test_report_uses_rule_based_mode_without_client(self):
+        report = ManufacturingReportGenerator().generate_report(_analysis())
 
         self.assertIn("Generation mode: Rule-based", report)
-        self.assertIn("LLM fallback", report)
+        self.assertNotIn("LLM fallback", report)
 
 
 def _analysis():

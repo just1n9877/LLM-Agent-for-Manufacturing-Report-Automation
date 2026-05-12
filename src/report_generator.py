@@ -8,10 +8,10 @@ class ManufacturingReportGenerator:
         self.llm_client = llm_client
         self.llm_error = None
 
-    def generate_report(self, analysis, use_llm=False):
+    def generate_report(self, analysis):
         self.llm_error = None
         prompt = build_manufacturing_report_prompt(analysis)
-        llm_report = self._llm_report(prompt) if use_llm else None
+        llm_report = self._llm_report(prompt) if self.llm_client is not None else None
         summary = llm_report or self._rule_based_summary(analysis)
         action_items = self._action_items(analysis)
         mode = "LLM" if llm_report else "Rule-based"
@@ -70,9 +70,6 @@ class ManufacturingReportGenerator:
         )
 
     def _llm_report(self, prompt):
-        if not self.llm_client:
-            self.llm_error = "No API key was found in .env or environment variables."
-            return None
         try:
             return self.llm_client.generate(prompt)
         except Exception as error:
