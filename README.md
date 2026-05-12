@@ -2,6 +2,12 @@
 
 Lightweight command-line MVP for manufacturing quality daily report automation.
 
+## Apple MDE Relevance
+
+Apple MDE work depends on fast, practical interpretation of yield, defect, and process capability data during line bring-up and sustaining manufacturing. This project turns manufacturing quality CSV data into a concise engineering report that highlights low-yield machines, defect drivers, Cp/Cpk risk, and action items.
+
+## Workflow Preview
+
 The workflow is intentionally simple:
 
 ```text
@@ -9,6 +15,10 @@ CSV input -> data analysis -> anomaly summary -> English daily report -> action 
 ```
 
 No RAG, MCP, multi-agent orchestration, database, or frontend is included in this version.
+
+## Report Preview
+
+The generated report summarizes 5,000 production records with 96.91% average yield, Cp 1.116, Cpk 1.044, low-yield machines M2/M3/M4, and Scratch as the top defect type. The full output is committed at `reports/manufacturing_quality_report.md`.
 
 ## Features
 
