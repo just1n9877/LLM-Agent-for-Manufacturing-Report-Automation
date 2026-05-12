@@ -2,8 +2,9 @@ import argparse
 from pathlib import Path
 
 from src.data_loader import load_quality_data
+from src.llm_client import create_llm_client_from_env
 from src.quality_analyzer import analyze_quality
-from src.report_generator import RuleBasedReportGenerator, save_report
+from src.report_generator import ManufacturingReportGenerator, save_report
 
 
 def parse_args():
@@ -17,6 +18,7 @@ def parse_args():
     parser.add_argument("--dimension-lsl", type=float, default=49.5, help="Lower specification limit.")
     parser.add_argument("--dimension-usl", type=float, default=50.5, help="Upper specification limit.")
     parser.add_argument("--low-yield-threshold", type=float, default=0.97, help="Low yield threshold.")
+    parser.add_argument("--use-llm", action="store_true", help="Use an LLM if an API key is available.")
     return parser.parse_args()
 
 
@@ -31,7 +33,11 @@ def main():
         },
         low_yield_threshold=args.low_yield_threshold,
     )
-    report = RuleBasedReportGenerator().generate_report(analysis)
+    llm_client = create_llm_client_from_env() if args.use_llm else None
+    report = ManufacturingReportGenerator(llm_client=llm_client).generate_report(
+        analysis,
+        use_llm=args.use_llm,
+    )
     output_path = Path(args.output)
     save_report(report, output_path)
     print(f"Report generated: {output_path}")

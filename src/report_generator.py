@@ -1,25 +1,32 @@
 from datetime import datetime
 
-
-class ReportLLMClient:
-    def generate(self, prompt):
-        raise NotImplementedError("Connect OpenAI, DeepSeek, or another LLM provider here.")
+from src.prompts import build_manufacturing_report_prompt
 
 
-class RuleBasedReportGenerator:
+class ManufacturingReportGenerator:
     def __init__(self, llm_client=None):
         self.llm_client = llm_client
+        self.llm_error = None
 
-    def generate_report(self, analysis):
-        prompt = self._build_prompt(analysis)
-        summary = self._rule_based_summary(analysis)
+    def generate_report(self, analysis, use_llm=False):
+        self.llm_error = None
+        prompt = build_manufacturing_report_prompt(analysis)
+        llm_report = self._llm_report(prompt) if use_llm else None
+        summary = llm_report or self._rule_based_summary(analysis)
         action_items = self._action_items(analysis)
+        mode = "LLM" if llm_report else "Rule-based"
+        header = [
+            "# Manufacturing Quality Daily Report",
+            "",
+            f"Generated at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+            f"Generation mode: {mode}",
+        ]
+        if self.llm_error:
+            header.append(_llm_fallback_note(self.llm_error))
 
         return "\n".join(
-            [
-                "# Manufacturing Quality Daily Report",
-                "",
-                f"Generated at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+            header
+            + [
                 "",
                 "## Executive Summary",
                 "",
@@ -62,12 +69,15 @@ class RuleBasedReportGenerator:
             ]
         )
 
-    def _build_prompt(self, analysis):
-        return (
-            "You are a manufacturing quality analyst. Write a concise English daily report "
-            "from these quality metrics. Highlight low-yield machines, high-defect batches, "
-            f"major defect types, Cp/Cpk, and practical action items.\n\nMetrics:\n{analysis}"
-        )
+    def _llm_report(self, prompt):
+        if not self.llm_client:
+            self.llm_error = "No API key was found in .env or environment variables."
+            return None
+        try:
+            return self.llm_client.generate(prompt)
+        except Exception as error:
+            self.llm_error = str(error)
+            return None
 
     def _rule_based_summary(self, analysis):
         low_yield = analysis["low_yield_machines"]
@@ -116,6 +126,12 @@ def _pct(value):
     return f"{value * 100:.2f}%"
 
 
+def _llm_fallback_note(error):
+    if not error:
+        return ""
+    return f"LLM fallback: {error}"
+
+
 def _machine_yield_table(analysis):
     lines = ["| Machine | Yield Rate | Defect Count |", "| --- | ---: | ---: |"]
     for machine, yield_rate in analysis["machine_yield"].items():
@@ -148,3 +164,6 @@ def _anomaly_summary(analysis):
         f"- High-defect batches: {', '.join(high_defect_batches) if high_defect_batches else 'None'}",
     ]
     return "\n".join(lines)
+
+
+RuleBasedReportGenerator = ManufacturingReportGenerator
